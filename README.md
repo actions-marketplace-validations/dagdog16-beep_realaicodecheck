@@ -37,7 +37,16 @@ tests cannot be run at all is never called green.
    pytest-style classes (`Test*`) method by method. Tests that need
    pytest fixtures are named in the report as unrunnable — never
    silently skipped.
-
+name: RealAICodeCheck
+on: [pull_request]
+jobs:
+  realaicodecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dagdog16-beep/realaicodecheck@v1
+        with:
+          path: .
 ## Safety
 
 Checks 2 and 5 **run the project's tests** — that means running
