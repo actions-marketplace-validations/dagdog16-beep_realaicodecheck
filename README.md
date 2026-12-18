@@ -1,42 +1,8 @@
-# RealAICodeCheck — an independent checker for AI-generated code
+## GitHub Action
 
-The AI writes the code. **RealAICodeCheck trusts none of it.** It is a
-separate, deterministic tool that examines the finished project
-afterwards, with its own hands:
+Add RealAICodeCheck to any Python repo — it blocks the pull request on a **BLOCKED** verdict and uploads the full report as an artifact:
 
-1. **Fake-green audit** — are the tests real? Empty tests, tests that
-   assert nothing, trivial asserts (`assert True`), unconditional
-   skip/xfail markers, swallowed exceptions, suspiciously loose
-   tolerances. A *conditional* skip (`skipif`, with its condition) is
-   named as a warning with the condition shown — it is information,
-   not a verdict: the test still runs wherever the condition is
-   false.
-2. **Self re-run** — RealAICodeCheck runs the project's tests itself
-   and counts the results from pytest's structured JUnit record —
-   never from a declared result, never from prose.
-3. **Phantom imports** — every imported package must actually exist:
-   importable in the project's environment, or at least declared by
-   the project itself. An import guarded by `try/except ImportError`
-   is an optional dependency, never a phantom. And "importable" is
-   not enough: the module must be **owned** by a real installed
-   package — a module owned by no package (a stray file) or by the
-   wrong package (name squatting) is blocked even though it imports
-   fine.
-
-**Verdict: PASS / BLOCKED / INCONCLUSIVE**, plus a written report
-naming every fault and where it lives (file:line). A project whose
-tests cannot be run at all is never called green.
-
-4. **Before/after compare** — with `--original`, the new version is
-   compared against the original: a test that was **deleted**, a test
-   whose assertions **dropped** (weakened), or a **skip added** to a
-   test that used to run are each blocked.
-5. **No-pytest fallback** — when pytest is not installed in the
-   project's environment, a small built-in runner runs the plain
-   tests itself — plain functions, `unittest` cases, and plain
-   pytest-style classes (`Test*`) method by method. Tests that need
-   pytest fixtures are named in the report as unrunnable — never
-   silently skipped.
+​```yaml
 name: RealAICodeCheck
 on: [pull_request]
 jobs:
@@ -47,6 +13,11 @@ jobs:
       - uses: dagdog16-beep/realaicodecheck@v1
         with:
           path: .
+​```
+
+Inputs (all optional): `path`, `original`, `static`, `report`.
+Output: `verdict` — PASS, BLOCKED or INCONCLUSIVE.
+Marketplace: https://github.com/marketplace/actions/realaicodecheck
 ## Safety
 
 Checks 2 and 5 **run the project's tests** — that means running
